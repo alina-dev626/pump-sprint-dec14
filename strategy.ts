@@ -154,9 +154,12 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
             if (probeMint === f.mint) probeMint = null;
           }
         }
-        if ((f.status === 'rejected' || f.status === 'failed') && h && !h.filled && !state.positions.has(f.mint)) {
-          held.delete(f.mint);
-          if (probeMint === f.mint) probeMint = null;
+        if ((f.status === 'rejected' || f.status === 'failed') && h) {
+          if (f.side === 'sell') h.exiting = false; // retry the exit next batch
+          else if (!h.filled && !state.positions.has(f.mint)) {
+            held.delete(f.mint);
+            if (probeMint === f.mint) probeMint = null;
+          }
         }
       }
       // positions closed by harness (complete/flatten)
